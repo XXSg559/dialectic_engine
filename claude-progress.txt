@@ -1,0 +1,49 @@
+## 项目状态
+
+辩证分析引擎。给定一个社会事件或命题，用黑格尔-象征界（Agent A）和拉康-马克思症候（Agent B）两种视角并行分析，
+裂缝命名agent找出两者共同盲点并命名为X!，迭代直到收敛或达到最大轮次。
+
+技术栈：Python + asyncio + DeepSeek API（openai兼容接口）
+入口：python main.py "<事件描述>"
+API key：.env文件中 deepseek=<key>，或环境变量 DEEPSEEK_API_KEY
+
+
+## 已完成
+
+- 核心框架：asyncio并行A/B、裂缝命名、收敛判断、主循环（F01 passes）
+- prompts.py中 CRACK_NAMING_SYSTEM 加入了 {x_history_section} 占位符和 build_crack_naming_system() 函数
+- prompts.py中 CONVERGENCE_SYSTEM 已更新（但收敛标准仍需修改，见F04）
+
+
+## 待做（按优先级）
+
+1. F02：重写 agents.py 中的 extract_x()，只找「X!:」开头的行，取冒号后内容strip
+2. F03+F04：改 run_convergence_check 签名为 (x_history: list[str], curr_x: str)，
+            改 CONVERGENCE_SYSTEM prompt为「同构=CONVERGED」标准
+3. F05：改 run_crack_naming 签名加 x_history 参数，调用 build_crack_naming_system()
+         改 loop.py 维护 x_history 列表并传入
+4. F06：loop.py 加 tee 输出到 output_<timestamp>.txt
+5. F07（可选）：prompt自由风格改写
+
+
+## 已知问题
+
+- 测试「纯粹的有与纯粹的无」时，第2轮和第5轮均出现「奠基性短路」，收敛判断未发现（F03 bug）
+- 「纯粹的有与纯粹的无」是哲学命题，Agent A无法做真正的意识形态叙事，建议用真实社会事件测试
+- 推荐测试事件：「上海封控事件：城市治理系统既是保护机制又是伤害机制，人们既依赖国家供给又指控国家失职。」
+
+
+## 下一个session从这里开始
+
+修 agents.py：
+1. extract_x()：找含「X!:」的行，取冒号后内容.strip()
+2. run_crack_naming() 加 x_history=[] 参数
+3. run_convergence_check() 改签名为 (x_history, curr_x)
+
+修 loop.py：
+1. 维护 x_history 列表
+2. 传 x_history[:-1]（不含当前轮）给 run_convergence_check
+3. 传 x_history 给 run_crack_naming
+
+修 prompts.py：
+1. CONVERGENCE_SYSTEM 改为「同构=CONVERGED」标准（见 feature_list.json F04）

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "F01",
+    "feature": "给定事件描述，A和B并行分析，裂缝命名输出X!，主循环完整跑完5轮不崩溃",
+    "passes": true
+  },
+  {
+    "id": "F02",
+    "feature": "extract_x() 从裂缝命名输出中提取干净的词组（2-8字，无冒号、无markdown、无解释）",
+    "passes": false,
+    "note": "当前bug：提取出的结果带前导冒号和一大段解释文字"
+  },
+  {
+    "id": "F03",
+    "feature": "收敛判断与全局X!历史比对：curr_x与任意历史X!同构即输出CONVERGED，而不只和上一轮比",
+    "passes": false,
+    "note": "当前bug：只比较prev_x和curr_x，第2轮和第5轮相同的X!无法被发现"
+  },
+  {
+    "id": "F04",
+    "feature": "收敛标准是「同构=停」：CONVERGED语义是「我们在兜圈子」，而非「我们找到了真理」",
+    "passes": false,
+    "note": "当前bug：判断标准是「是否打开新的主体位置」，几乎不可能满足，导致永远CONTINUE"
+  },
+  {
+    "id": "F05",
+    "feature": "裂缝命名接收X!历史列表，prompt中明确禁止结构上同构的重复命名",
+    "passes": false,
+    "note": "build_crack_naming_system()已写但agents.py和loop.py尚未接入"
+  },
+  {
+    "id": "F06",
+    "feature": "输出同时写入 output_<timestamp>.txt（tee模式），运行结束后文件可查",
+    "passes": false
+  },
+  {
+    "id": "F07",
+    "feature": "裂缝命名prompt是自由风格（身份+目标），不是填表式五步模板",
+    "passes": false,
+    "note": "设计问题，不是bug。暂缓，先修F02-F05"
+  }
+]
