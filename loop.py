@@ -11,6 +11,7 @@ from agents import (
     run_convergence_check,
 )
 from search import fetch_context
+from models import RoundResult, AnalysisResult
 
 MAX_ITERATIONS = 5  # 最多迭代轮次，防止无限循环
 
@@ -23,7 +24,7 @@ def _format_round_header(n: int) -> str:
     return f"\n{'═' * 60}\n  第 {n} 轮\n{'═' * 60}"
 
 
-async def run_dialectic(original_event: str) -> None:
+async def run_dialectic(original_event: str) -> AnalysisResult:
     """
     主辩证循环：
       步骤0  搜索事件背景
@@ -50,6 +51,7 @@ async def run_dialectic(original_event: str) -> None:
         print(f"[输出同步写入] {output_path}\n")
 
         parallax_history: list[str] = []
+        rounds: list[RoundResult] = []
         prev_output_a: str = None
         prev_output_b: str = None
 
@@ -99,6 +101,7 @@ async def run_dialectic(original_event: str) -> None:
             print(curr_parallax)
 
             parallax_history.append(curr_parallax)
+            rounds.append(RoundResult(iteration, output_a, output_b, curr_parallax))
 
             # ── 步骤5：收敛判断（第2轮起） ───────────────────
             if len(parallax_history) >= 2:
@@ -114,7 +117,7 @@ async def run_dialectic(original_event: str) -> None:
                     _print_separator("═", 60)
                     print(f"\n  辩证过程收敛于第 {iteration} 轮。")
                     _print_separator("═", 60)
-                    return
+                    return AnalysisResult(original_event, logic_a, logic_b, rounds, iteration)
             else:
                 print("\n[步骤5] 第一轮，跳过收敛检查。")
 
@@ -126,6 +129,7 @@ async def run_dialectic(original_event: str) -> None:
         _print_separator("═", 60)
         print(f"\n  已达到最大迭代轮次（{MAX_ITERATIONS}轮），辩证过程终止。")
         _print_separator("═", 60)
+        return AnalysisResult(original_event, logic_a, logic_b, rounds, None)
 
     finally:
         sys.stdout = original_stdout
