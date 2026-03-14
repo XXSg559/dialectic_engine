@@ -12,6 +12,10 @@ def format_full(result: AnalysisResult) -> str:
     ]
     if result.converged_at:
         lines.append(f"**收敛于：** 第 {result.converged_at} 轮")
+
+    if result.context:
+        lines += ["", "---", "", "## 背景信息", "", result.context, ""]
+
     lines += ["", "---", "", "## 起始逻辑", "", f"**逻辑一：** {result.logic_a}", "", f"**逻辑二：** {result.logic_b}", ""]
 
     for r in result.rounds:

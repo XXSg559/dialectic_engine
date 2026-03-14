@@ -121,7 +121,7 @@ async def run_dialectic(original_event: str, prefetched_context: str = "") -> An
                     _print_separator("═", 60)
                     print(f"\n  辩证过程收敛于第 {iteration} 轮。")
                     _print_separator("═", 60)
-                    return AnalysisResult(original_event, logic_a, logic_b, rounds, iteration)
+                    return AnalysisResult(original_event, logic_a, logic_b, rounds, iteration, prefetched_context)
             else:
                 print("\n[步骤5] 第一轮，跳过收敛检查。")
 
@@ -133,7 +133,7 @@ async def run_dialectic(original_event: str, prefetched_context: str = "") -> An
         _print_separator("═", 60)
         print(f"\n  已达到最大迭代轮次（{MAX_ITERATIONS}轮），辩证过程终止。")
         _print_separator("═", 60)
-        return AnalysisResult(original_event, logic_a, logic_b, rounds, None)
+        return AnalysisResult(original_event, logic_a, logic_b, rounds, None, prefetched_context)
 
     finally:
         sys.stdout = original_stdout

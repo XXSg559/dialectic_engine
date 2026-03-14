@@ -14,6 +14,7 @@ class AnalysisResult:
     logic_b: str
     rounds: list[RoundResult] = field(default_factory=list)
     converged_at: int | None = None
+    context: str = ""
 
     @property
     def final_parallax(self) -> str:

@@ -47,4 +47,5 @@ class SingleAgentEngine(AnalysisEngine):
             logic_b="",
             rounds=[RoundResult(round_num=1, output_a="", output_b="", parallax=content)],
             converged_at=1,
+            context=context,
         )
