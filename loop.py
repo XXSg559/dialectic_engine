@@ -24,7 +24,7 @@ def _format_round_header(n: int) -> str:
     return f"\n{'═' * 60}\n  第 {n} 轮\n{'═' * 60}"
 
 
-async def run_dialectic(original_event: str) -> AnalysisResult:
+async def run_dialectic(original_event: str, prefetched_context: str = "") -> AnalysisResult:
     """
     主辩证循环：
       步骤0  搜索事件背景
@@ -55,9 +55,13 @@ async def run_dialectic(original_event: str) -> AnalysisResult:
         prev_output_a: str = None
         prev_output_b: str = None
 
-        # ── 步骤0：搜索事件背景 ──────────────────────────────
-        print("\n[步骤0] 搜索事件背景…")
-        context = await fetch_context(original_event)
+        # ── 步骤0：搜索事件背景（有外部预取时跳过）────────────
+        if prefetched_context:
+            context = prefetched_context
+            print("\n[步骤0] 使用外部预取背景（跳过搜索）。")
+        else:
+            print("\n[步骤0] 搜索事件背景…")
+            context = await fetch_context(original_event)
         if context:
             _print_separator()
             print("[背景信息]")

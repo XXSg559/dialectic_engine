@@ -3,17 +3,17 @@ from models import AnalysisResult, RoundResult
 
 class AnalysisEngine(ABC):
     @abstractmethod
-    async def analyze(self, event: str) -> AnalysisResult:
+    async def analyze(self, event: str, context: str = "") -> AnalysisResult:
         """Run analysis on event description, return structured result."""
 
 class DialecticEngine(AnalysisEngine):
-    async def analyze(self, event: str) -> AnalysisResult:
+    async def analyze(self, event: str, context: str = "") -> AnalysisResult:
         from loop import run_dialectic
-        return await run_dialectic(event)
+        return await run_dialectic(event, context)
 
 class SingleAgentEngine(AnalysisEngine):
     """Single deepseek-reasoner call — faster, less isolated than DialecticEngine."""
-    async def analyze(self, event: str) -> AnalysisResult:
+    async def analyze(self, event: str, context: str = "") -> AnalysisResult:
         from agents import _make_client
         # Prompt copied verbatim from test_single.py — do not weaken.
         SYSTEM = """\
@@ -30,13 +30,14 @@ class SingleAgentEngine(AnalysisEngine):
 
 禁止：
 - 给出路与建议，调和没有意义。
-事件：{event}"""
+事件：{event}{context_block}"""
+        context_block = f"\n\n背景信息：\n{context[:4000]}" if context else ""
         client = _make_client()
         response = await client.chat.completions.create(
             model="deepseek-reasoner",
             messages=[
                 {"role": "system", "content": SYSTEM},
-                {"role": "user", "content": TASK.format(event=event)},
+                {"role": "user", "content": TASK.format(event=event, context_block=context_block)},
             ],
         )
         content = response.choices[0].message.content.strip()

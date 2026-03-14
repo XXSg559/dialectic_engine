@@ -14,7 +14,7 @@ from pathlib import Path
 
 from backends import TavilyBackend, MockBackend
 from engines import DialecticEngine, SingleAgentEngine
-from enricher import enrich_event
+from enricher import fetch_background
 from report import format_full, format_summary
 from render import markdown_to_html
 
@@ -23,14 +23,17 @@ async def _run(keyword: str, engine_type: str, search_type: str) -> None:
     # 选择 search backend
     search_backend = MockBackend() if search_type == "mock" else TavilyBackend()
 
-    # 输入增强：关键词 → 结构化事件描述
-    print(f"[输入增强] 搜索：{keyword}")
-    event = await enrich_event(keyword, search_backend)
-    print(f"[事件描述] {event}\n")
+    # 搜索背景，原始内容直接传给引擎
+    print(f"[搜索] {keyword}")
+    context = await fetch_background(keyword, search_backend)
+    if context:
+        print(f"[背景] 获取到 {len(context)} 字符\n")
+    else:
+        print("[背景] 无搜索结果，直接使用关键词\n")
 
     # 选择分析引擎并运行
     engine = SingleAgentEngine() if engine_type == "single" else DialecticEngine()
-    result = await engine.analyze(event)
+    result = await engine.analyze(keyword, context)
 
     # 写入报告
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
