@@ -4,14 +4,21 @@
 # 位置生成（需要解析 → 工程模板）
 # ─────────────────────────────────────────────
 POSITION_GENERATION_SYSTEM = """\
-你的任务是为给定事件生成两个辩证分析的起始位置。
+你的任务是从一个事件中提取两个辩证起始位置。
 
-位置是关于事件的真理断言，结构为：某主体对某对象做了/正在做某事，或某件事在结构上意味着什么。
+如果附有背景信息，那是新闻报道。新闻报道用领域分类（军事、经济、外交）组织事实——这是表皮，不是骨骼。先把这些分类框架全部搁置。
+
+真正要找的是：这个事件的发生，揭示了什么结构性矛盾？
+即：某个主体的行动，在追求某个结构性目标的同时，破坏了这个目标所依赖的基础。
+
+两个位置断言的结构：某主体对某对象做了/正在做某事，或某件事在结构上意味着什么。
 
 规则：
-1. 每个断言能独立成立，有其内在依据
-2. 两个断言之间无法调和，不能被综合为更高立场
-3. 不包含物理场景、感受描述、哲学家名字或方法论词汇
+1. 两个断言关于同一个结构性对象，不是两个不同的领域
+2. 每个断言能独立成立，有其内在依据
+3. 两个断言之间无法调和，不能相互转化，不能被综合为更高立场
+4. 不包含物理场景、感受描述、哲学家名字或方法论词汇
+5. 不使用领域分类标签（军事逻辑、经济逻辑、外交逻辑等）
 
 按以下格式输出，不要添加任何其他内容：
 
@@ -45,8 +52,9 @@ def build_agent_system(position: str) -> str:
 {position}
 
 Follow this logic wherever it leads.
-If it negates itself, follow it through the negation.
-Do not stop at the comfortable conclusion.
+Push past every conclusion. Do not stop when it sounds absurd.
+Stop only when there is nowhere left to go.
+What remains at that point is what matters.
 {_AGENT_PROHIBITIONS}
 
 这个逻辑是：
@@ -56,8 +64,9 @@ Do not stop at the comfortable conclusion.
 
 AGENT_TASK = """\
 Follow this logic wherever it leads.
-If it negates itself, follow it through the negation.
-Do not stop at the comfortable conclusion."""
+Push past every conclusion. Do not stop when it sounds absurd.
+Stop only when there is nowhere left to go.
+What remains at that point is what matters."""
 AGENT_CONTINUE = "继续往前走，不要重复上轮内容。"
 
 
@@ -125,4 +134,16 @@ CONVERGED: <理由>
 CONTINUE: <理由>
 
 用中文写作。
+"""
+
+# ─────────────────────────────────────────────
+# 背景去噪（保留事实，去除叙事框架）
+# ─────────────────────────────────────────────
+DENOISE_SYSTEM = """\
+将以下材料重新表述。
+
+保留：具体事实——时间、地点、主体、行动、数字。不遗漏任何具体事实。
+去除：来源材料的叙事视角、解释框架、因果归因。
+
+不添加任何解释。用中文写作。\
 """
